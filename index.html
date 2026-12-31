@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>নতুন বছরের শুভেচ্ছা</title>
+<link href="https://fonts.googleapis.com/css2?family=Galada&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(#030a2a,#0d2463 60%,#2b4a8f);font-family:'Galada',cursive;color:#fff6e0}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#fx{z-index:3}
+#ground{position:fixed;bottom:0;left:0;width:100%;height:11%;background:#081026;border-radius:50% 50% 0 0/40% 40% 0 0}
+.p{position:fixed;bottom:8%;width:110px;transition:left 4s linear,right 4s linear,opacity 3s}
+#boy{left:-130px} #girl{right:-130px}
+#boy.in{left:calc(50% - 125px)} #girl.in{right:calc(50% - 125px)}
+.leg{transform-origin:50% 125px}
+.walk .leg{animation:step .5s infinite alternate}
+.walk .b{animation-direction:alternate-reverse}
+@keyframes step{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
+#lamp{position:fixed;width:56px;height:72px;left:-100px;bottom:calc(8% + 55px);z-index:2;border-radius:45% 45% 22% 22%;background:#8b8e9c;transition:left 4s linear,bottom 7s ease-in,transform 7s,background 1s,box-shadow 1s}
+#lamp.in{left:calc(50% - 28px)}
+#lamp.lit{background:radial-gradient(circle at 50% 85%,#fff6b0,#ffc22e 35%,#ff5d73 75%,#b14ad9);box-shadow:0 0 45px 12px #ffac3e}
+#lamp.fly{bottom:80%;transform:scale(1.25)}
+#text{position:fixed;top:24%;left:0;width:100%;padding:0 24px;text-align:center;font-size:clamp(21px,6vw,30px);line-height:1.7;opacity:0;transform:translateY(30px);transition:1.8s;z-index:4;text-shadow:0 2px 10px #000}
+#text.on{opacity:1;transform:none}
+#text.up{opacity:0;transform:translateY(-60px)}
+#moon{position:fixed;top:5%;right:8%;width:60px;height:60px;border-radius:50%;background:#fff4c4;box-shadow:0 0 35px 8px #fff4c488}
+#again{position:fixed;bottom:2%;left:50%;transform:translateX(-50%);z-index:5;font:18px Galada,cursive;padding:8px 24px;border:0;border-radius:30px;background:#ffcf5c}
+#again[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="moon"></div>
+<div id="ground"></div>
+<button id="again" hidden onclick="location.reload()">আবার দেখো</button>
+<svg id="boy" class="p" viewBox="0 0 120 180">
+  <g stroke="#2b3a67" stroke-width="13" stroke-linecap="round"><path class="leg" d="M52 125V170"/><path class="leg b" d="M68 125V170"/></g>
+  <rect x="40" y="73" width="40" height="60" rx="16" fill="#3fa9a0"/>
+  <circle cx="60" cy="46" r="28" fill="#f2b98f"/>
+  <path d="M32 44Q30 10 62 16Q92 16 89 45Q70 26 32 44" fill="#2a1810"/>
+  <circle cx="64" cy="48" r="3"/><circle cx="79" cy="48" r="3"/>
+  <path d="M65 60Q72 64 79 60" fill="none" stroke="#7a2e1d" stroke-width="3"/>
+  <path d="M68 90L100 100" stroke="#f2b98f" stroke-width="10" stroke-linecap="round"/>
+</svg>
+<svg id="girl" class="p" viewBox="0 0 120 180">
+  <g stroke="#f2b98f" stroke-width="10" stroke-linecap="round"><path class="leg" d="M52 125V170"/><path class="leg b" d="M68 125V170"/></g>
+  <circle cx="72" cy="55" r="33" fill="#1f120c"/>
+  <path d="M60 74L92 140H28Z" fill="#ff6f91" stroke="#ff6f91" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="60" cy="46" r="27" fill="#f7c6a0"/>
+  <path d="M33 45Q34 14 62 18Q90 19 87 47Q60 25 33 45" fill="#1f120c"/>
+  <circle cx="42" cy="48" r="3"/><circle cx="57" cy="48" r="3"/>
+  <path d="M43 59Q50 64 56 59" fill="none" stroke="#a33" stroke-width="3"/>
+  <path d="M52 92L20 100" stroke="#f7c6a0" stroke-width="9" stroke-linecap="round"/>
+</svg>
+<div id="lamp"></div>
+<canvas id="fx"></canvas>
+<div id="text"></div>
+<script>
+// ===== লেখাগুলো এখানে বদলান =====
+const LINES = [
+  "শুভ নববর্ষ ২০২৭ 🎉<br>কথা রাখলাম,<br>প্রথম শুভেচ্ছাটা আমার।",
+  "নতুন বছরটা তোমার<br>অনেক ভালো কাটুক।",
+  "আমাকে ভুলে থাকার পথটা<br>আমিই শিখিয়েছিলাম।<br>তুমি পেরেছো,<br>পুরো নম্বর নিয়ে পাশ করেছো।",
+  "আশা করি আর কোনো<br>কষ্ট তোমায় ছুঁবে না।<br>অনেক খুশি থেকো।<br>দূর থেকেই তোমার ভালো চাইবো। 🤍"
+];
+// ================================
+const $ = id => document.getElementById(id);
+const boy=$("boy"), girl=$("girl"), lamp=$("lamp"), text=$("text");
+const sky=$("sky"), fx=$("fx"), s=sky.getContext("2d"), f=fx.getContext("2d");
+const W=sky.width=fx.width=innerWidth, H=sky.height=fx.height=innerHeight;
+const later=(ms,fn)=>setTimeout(fn,ms);
+const stars=Array.from({length:110},()=>[Math.random()*W,Math.random()*H*.85,Math.random()*7]);
+let lanterns=[], dust=[], many=false;
+
+later(200,()=>{boy.classList.add("in","walk"); lamp.classList.add("in");});
+later(4200,()=>{boy.classList.remove("walk"); girl.classList.add("in","walk");});
+later(8300,()=>{girl.classList.remove("walk"); lamp.classList.add("lit");});
+later(10000,()=>lamp.classList.add("fly"));
+later(11500,()=>{
+  const r=boy.getBoundingClientRect();
+  for(let i=0;i<500;i++) dust.push({x:r.left+Math.random()*r.width, y:r.top+Math.random()*r.height,
+    dx:-Math.random()*1.8-.2, dy:-Math.random()*1.2, wait:(i/500)*120, life:1});
+  boy.style.opacity=0;
+});
+later(15000,()=>many=true);
+
+function show(i){
+  text.style.transition="none"; text.className=""; text.innerHTML=LINES[i];
+  text.offsetHeight; text.style.transition=""; text.className="on";
+  if(i<LINES.length-1){ later(5000,()=>text.className="up"); later(7000,()=>show(i+1)); }
+  else later(3000,()=>$("again").hidden=false);
+}
+later(17000,()=>show(0));
+
+(function draw(t){
+  s.clearRect(0,0,W,H); f.clearRect(0,0,W,H);
+  for(const [x,y,p] of stars){
+    s.fillStyle=`rgba(255,255,255,${.5+.5*Math.sin(t/600+p)})`;
+    s.fillRect(x,y,2,2);
+  }
+  if(many && lanterns.length<24 && Math.random()<.04)
+    lanterns.push({x:Math.random()*W, y:H+30, z:Math.random()*.7+.4});
+  lanterns=lanterns.filter(l=>l.y>-40);
+  for(const l of lanterns){
+    l.y-=l.z; l.x+=Math.sin(t/900+l.z*9)*.3;
+    s.save(); s.translate(l.x,l.y); s.scale(l.z,l.z);
+    s.shadowColor="#ff9d2e"; s.shadowBlur=20; s.fillStyle="#ffad3b";
+    s.beginPath(); s.moveTo(-10,14); s.quadraticCurveTo(-22,-18,0,-18);
+    s.quadraticCurveTo(22,-18,10,14); s.fill(); s.restore();
+  }
+  dust=dust.filter(d=>d.life>0);
+  for(const d of dust){
+    if(d.wait-->0) continue;
+    d.x+=d.dx; d.y+=d.dy; d.life-=.008;
+    f.fillStyle=`rgba(190,225,220,${d.life})`;
+    f.fillRect(d.x,d.y,3,3);
+  }
+  requestAnimationFrame(draw);
+})(0);
+</script>
+</body>
+</html>
